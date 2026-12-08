@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "voronoi",
+      "name": "fine_cells",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 22.0,
+        "jitter": 1.0,
+        "wobble": 0.1,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "seed": 0,
+        "threshold": 1.0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "province_wrangle",
+      "name": "coast_density",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "run_over": "Once",
+        "code": "# Coast-hugging density: small provinces on the coast, bigger ones inland.\n# Plain nodes only see pixels; this needs the province graph (who touches whom),\n# steps-from-the-sea along it, and merging cells that grow as groups.\ncells = elements()\ncoast = [e for e in cells if is_coastal(e)]\nsteps = bfs(coast)                      # cell -> steps from the nearest coastal cell\nbase = median_area()\n\n# Union-find: every cell starts as its own group.\nroot = {e: e for e in cells}\nsize = {e: attr(e, \"area\") for e in cells}\n\ndef find(e):\n    while root[e] != e:\n        root[e] = root[root[e]]          # path halving keeps it fast\n        e = root[e]\n    return e\n\n# Smallest cells first: grow each group until it reaches its target size,\n# always taking the smallest neighbouring group (keeps sizes even).\nfor e in sorted(cells, key=lambda c: attr(c, \"area\")):\n    r = find(e)\n    target = base * (1 + 0.8 * steps.get(e, 3))   # 1x on the coast, ~2x one step in, ...\n    if size[r] >= target:\n        continue\n    best = None\n    for n in neighbours(e):\n        q = find(n)\n        if q != r and (best is None or size[q] < size[best]):\n            best = q\n    if best is not None:\n        root[r] = best\n        size[best] += size[r]\n\nfor e in cells:\n    setattr(e, \"id\", find(e))\n"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "make_contiguous",
+      "name": "contiguous",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {
+        "min_size": 12,
+        "bridge_water": true,
+        "bridge_gap": 6,
+        "fix_x_crossings": true
+      }
+    },
+    {
+      "id": "n4",
+      "type": "filter_thin",
+      "name": "filter_thin",
+      "pos": [
+        520.0,
+        0.0
+      ],
+      "params": {
+        "min_width": 2,
+        "allow_bumps": 2,
+        "min_size": 8,
+        "fix_x_crossings": true,
+        "skip_in_preview": true
+      }
+    },
+    {
+      "id": "n5",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        780.0,
+        0.0
+      ],
+      "params": {}
+    },
+    {
+      "id": "n6",
+      "type": "voronoi",
+      "name": "state_seed_cells",
+      "pos": [
+        -260.0,
+        420.0
+      ],
+      "params": {
+        "cell_size": 30.0,
+        "jitter": 1.0,
+        "wobble": 0.0,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "seed": 0,
+        "threshold": 1.0
+      }
+    },
+    {
+      "id": "n7",
+      "type": "province_wrangle",
+      "name": "grow_from_cities",
+      "pos": [
+        0.0,
+        420.0
+      ],
+      "params": {
+        "run_over": "Once",
+        "code": "# New states grow outward from victory-point cities, along the province graph.\n# Plain nodes can't read victory points or walk neighbours; this does both.\ncells = elements()\nseeds = [e for e in cells if vp(attr(e, \"province\")) > 0]\n\nif len(seeds) < 2:\n    # No victory points here: spread seeds evenly instead (farthest-point sampling\n    # in steps, so seeds never sit on two sides of a narrow strait).\n    seeds = [cells[0]] if cells else []\n    while len(seeds) < max(2, len(cells) // 35):\n        d = bfs(seeds)\n        far = max(cells, key=lambda c: d.get(c, 0))\n        if d.get(far, 0) <= 1:\n            break\n        seeds.append(far)\n\n# Multi-source flood fill: each cell joins the seed whose wave reaches it first;\n# nearer neighbours go first so the fronts stay round.\nowner = {s: s for s in seeds}\nfrontier = list(seeds)\nwhile frontier:\n    nxt = []\n    for e in frontier:\n        for n in sorted(neighbours(e), key=lambda c: distance(e, c)):\n            if n not in owner:\n                owner[n] = owner[e]\n                nxt.append(n)\n    frontier = nxt\n\nfor e in cells:\n    setattr(e, \"id\", owner.get(e, e))\n"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "state_wrangle",
+      "name": "split_rules",
+      "pos": [
+        260.0,
+        640.0
+      ],
+      "params": {
+        "run_over": "Each element",
+        "code": "# Per-state split rules for the State Split Output.\n# Coastal states may keep small coastal pieces; inland ones need bigger pieces,\n# and no state is cut into more pieces than its manpower supports.\n@min_provinces = 2 if @coastal else 4\n@max_states = clamp(round(@manpower / 150000), 1, 8)\n"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "state_split_output",
+      "name": "STATES",
+      "pos": [
+        520.0,
+        420.0
+      ],
+      "params": {
+        "min_provinces": 3,
+        "max_states": 0,
+        "manpower_share": "By area",
+        "buildings_share": "By area",
+        "main_bonus": 0,
+        "keep_infrastructure": true
+      }
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "cell_id",
+      "n2",
+      "cells"
+    ],
+    [
+      "n2",
+      "cells",
+      "n3",
+      "cells"
+    ],
+    [
+      "n3",
+      "cells",
+      "n4",
+      "cells"
+    ],
+    [
+      "n4",
+      "cells",
+      "n5",
+      "cells"
+    ],
+    [
+      "n6",
+      "cell_id",
+      "n7",
+      "cells"
+    ],
+    [
+      "n7",
+      "cells",
+      "n9",
+      "cells"
+    ],
+    [
+      "n8",
+      "min_provinces",
+      "n9",
+      "min_provinces"
+    ],
+    [
+      "n8",
+      "max_states",
+      "n9",
+      "max_states"
+    ]
+  ],
+  "preset_format": 6
+}

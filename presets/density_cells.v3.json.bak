@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "fractal",
+      "name": "density",
+      "pos": [
+        -520.0,
+        -60.0
+      ],
+      "params": {
+        "scale": 400.0,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "octaves": 4,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "ramp",
+      "name": "density_curve",
+      "pos": [
+        -260.0,
+        -60.0
+      ],
+      "params": {
+        "mode": "Float",
+        "interpolation": "Linear",
+        "stops": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "in_min": 0.0,
+        "in_max": 1.0,
+        "vector_scale": 20.0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "perlin",
+      "name": "border_warp",
+      "pos": [
+        -260.0,
+        140.0
+      ],
+      "params": {
+        "scale": 50.0,
+        "amplitude": 1.0,
+        "warp_strength": 10.0,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise_to_provinces",
+      "name": "provinces",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 40.0,
+        "density_strength": 1.0,
+        "relax": 2,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n5",
+      "type": "make_contiguous",
+      "name": "contiguous",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {
+        "min_size": 12,
+        "bridge_water": true,
+        "bridge_gap": 6,
+        "fix_x_crossings": true
+      }
+    },
+    {
+      "id": "n6",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        520.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "value",
+      "n2",
+      "value"
+    ],
+    [
+      "n2",
+      "value",
+      "n4",
+      "density"
+    ],
+    [
+      "n3",
+      "warp",
+      "n4",
+      "warp"
+    ],
+    [
+      "n4",
+      "cells",
+      "n5",
+      "cells"
+    ],
+    [
+      "n5",
+      "cells",
+      "n6",
+      "cells"
+    ]
+  ],
+  "preset_format": 3
+}

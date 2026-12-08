@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "fractal",
+      "name": "rough_warp",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "scale": 120.0,
+        "amplitude": 30.0,
+        "octaves": 5,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "voronoi",
+      "name": "province_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 45.0,
+        "jitter": 1.0,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "vector",
+      "n2",
+      "warp"
+    ],
+    [
+      "n2",
+      "cell_id",
+      "n3",
+      "cells"
+    ],
+    [
+      "n2",
+      "color",
+      "n3",
+      "color"
+    ]
+  ]
+}

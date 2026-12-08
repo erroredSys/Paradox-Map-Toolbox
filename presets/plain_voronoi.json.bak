@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "voronoi",
+      "name": "province_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 40.0,
+        "jitter": 0.9,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "cell_id",
+      "n2",
+      "cells"
+    ],
+    [
+      "n1",
+      "color",
+      "n2",
+      "color"
+    ]
+  ]
+}

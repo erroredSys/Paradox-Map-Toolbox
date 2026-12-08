@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "fractal",
+      "name": "border_warp",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "scale": 150.0,
+        "amplitude": 1.0,
+        "warp_strength": 25.0,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "seed": 0,
+        "threshold": 0.125
+      }
+    },
+    {
+      "id": "n2",
+      "type": "voronoi",
+      "name": "state_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 130.0,
+        "jitter": 1.0,
+        "wobble": 0.0,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "seed": 0,
+        "threshold": 1.0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "state_split_output",
+      "name": "STATES",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {
+        "min_provinces": 3,
+        "max_states": 0,
+        "manpower_share": "By area",
+        "buildings_share": "By area",
+        "main_bonus": 0,
+        "keep_infrastructure": true
+      }
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "warp",
+      "n2",
+      "warp"
+    ],
+    [
+      "n2",
+      "cell_id",
+      "n3",
+      "cells"
+    ]
+  ],
+  "preset_format": 6
+}

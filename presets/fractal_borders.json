@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "fractal",
+      "name": "rough_warp",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "scale": 120.0,
+        "amplitude": 1.0,
+        "warp_strength": 20.0,
+        "octaves": 5,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "seed": 0,
+        "threshold": 0.125
+      }
+    },
+    {
+      "id": "n2",
+      "type": "voronoi",
+      "name": "province_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 45.0,
+        "jitter": 1.0,
+        "wobble": 0.2,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "seed": 0,
+        "threshold": 1.0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "make_contiguous",
+      "name": "contiguous",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {
+        "min_size": 12,
+        "bridge_water": true,
+        "bridge_gap": 6,
+        "fix_x_crossings": true
+      }
+    },
+    {
+      "id": "n4",
+      "type": "filter_thin",
+      "name": "filter_thin",
+      "pos": [
+        520.0,
+        0.0
+      ],
+      "params": {
+        "min_width": 2,
+        "allow_bumps": 2,
+        "min_size": 8,
+        "fix_x_crossings": true,
+        "skip_in_preview": true
+      }
+    },
+    {
+      "id": "n5",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        780.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "warp",
+      "n2",
+      "warp"
+    ],
+    [
+      "n2",
+      "cell_id",
+      "n3",
+      "cells"
+    ],
+    [
+      "n3",
+      "cells",
+      "n4",
+      "cells"
+    ],
+    [
+      "n4",
+      "cells",
+      "n5",
+      "cells"
+    ]
+  ],
+  "preset_format": 6
+}

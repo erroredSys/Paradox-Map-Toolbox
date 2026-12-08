@@ -1,0 +1,488 @@
+{
+  "map": {
+    "width": 5632,
+    "height": 2048,
+    "seed": 1987
+  },
+  "height": {
+    "mode": "Procedural",
+    "import_path": "",
+    "graph": {
+      "version": 1,
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "perlin",
+          "name": "coast_warp",
+          "pos": [
+            -760.0,
+            -160.0
+          ],
+          "params": {
+            "scale": 89.44,
+            "amplitude": 1.0,
+            "warp_strength": 160.0,
+            "seed": 9,
+            "threshold": 0.125
+          }
+        },
+        {
+          "id": "n2",
+          "type": "fractal",
+          "name": "continents",
+          "pos": [
+            -500.0,
+            -160.0
+          ],
+          "params": {
+            "scale": 1200.0,
+            "amplitude": 1.0,
+            "warp_strength": 20.0,
+            "octaves": 6,
+            "lacunarity": 2.0,
+            "gain": 0.5,
+            "seed": 91,
+            "threshold": 0.125
+          }
+        },
+        {
+          "id": "n3",
+          "type": "ridged",
+          "name": "mountains",
+          "pos": [
+            -500.0,
+            140.0
+          ],
+          "params": {
+            "scale": 260.0,
+            "amplitude": 1.0,
+            "warp_strength": 20.0,
+            "octaves": 5,
+            "lacunarity": 2.0,
+            "gain": 0.5,
+            "seed": 3,
+            "threshold": 0.125
+          }
+        },
+        {
+          "id": "n4",
+          "type": "range_mask",
+          "name": "on_land",
+          "pos": [
+            -240.0,
+            60.0
+          ],
+          "params": {
+            "min": 0.55,
+            "max": 2.0,
+            "softness": 0.12,
+            "invert": false
+          }
+        },
+        {
+          "id": "n5",
+          "type": "math_multiply",
+          "name": "ridges_on_land",
+          "pos": [
+            -20.0,
+            140.0
+          ],
+          "params": {
+            "a_value": 0.0,
+            "b_value": 1.0
+          }
+        },
+        {
+          "id": "n6",
+          "type": "math_multiply",
+          "name": "ridge_height",
+          "pos": [
+            200.0,
+            140.0
+          ],
+          "params": {
+            "a_value": 0.0,
+            "b_value": 0.35
+          }
+        },
+        {
+          "id": "n7",
+          "type": "math_add",
+          "name": "height",
+          "pos": [
+            420.0,
+            -40.0
+          ],
+          "params": {
+            "a_value": 0.0,
+            "b_value": 0.0
+          }
+        },
+        {
+          "id": "n8",
+          "type": "shape",
+          "name": "keep_edges_wet",
+          "pos": [
+            420.0,
+            -300.0
+          ],
+          "params": {
+            "shape": "Top and bottom",
+            "center_x": 0.5,
+            "center_y": 0.5,
+            "radius": 0.9,
+            "falloff": 0.25,
+            "invert": false
+          }
+        },
+        {
+          "id": "n9",
+          "type": "math_multiply",
+          "name": "masked",
+          "pos": [
+            640.0,
+            -120.0
+          ],
+          "params": {
+            "a_value": 0.0,
+            "b_value": 1.0
+          }
+        },
+        {
+          "id": "n10",
+          "type": "erosion",
+          "name": "erosion",
+          "pos": [
+            860.0,
+            -120.0
+          ],
+          "params": {
+            "mode": "Both",
+            "strength": 0.4,
+            "flow_length": 120.0,
+            "rounds": 3,
+            "talus": 0.004,
+            "thermal_iterations": 20
+          }
+        },
+        {
+          "id": "n11",
+          "type": "heightmap_output",
+          "name": "OUT",
+          "pos": [
+            1080.0,
+            -120.0
+          ],
+          "params": {}
+        },
+        {
+          "id": "n12",
+          "type": "fractal",
+          "name": "fractal1",
+          "pos": [
+            -1086.8053333333319,
+            -157.6959999999998
+          ],
+          "params": {
+            "scale": 6.72,
+            "amplitude": 1.0,
+            "warp_strength": 20.0,
+            "octaves": 8,
+            "lacunarity": 2.0,
+            "gain": 0.5,
+            "seed": 0,
+            "threshold": 0.125
+          }
+        }
+      ],
+      "links": [
+        [
+          "n1",
+          "warp",
+          "n2",
+          "warp"
+        ],
+        [
+          "n2",
+          "value",
+          "n4",
+          "value"
+        ],
+        [
+          "n3",
+          "value",
+          "n5",
+          "a"
+        ],
+        [
+          "n4",
+          "mask",
+          "n5",
+          "b"
+        ],
+        [
+          "n5",
+          "result",
+          "n6",
+          "a"
+        ],
+        [
+          "n2",
+          "value",
+          "n7",
+          "a"
+        ],
+        [
+          "n6",
+          "result",
+          "n7",
+          "b"
+        ],
+        [
+          "n7",
+          "result",
+          "n9",
+          "a"
+        ],
+        [
+          "n8",
+          "value",
+          "n9",
+          "b"
+        ],
+        [
+          "n9",
+          "result",
+          "n10",
+          "height"
+        ],
+        [
+          "n10",
+          "height",
+          "n11",
+          "height"
+        ],
+        [
+          "n12",
+          "warp",
+          "n1",
+          "warp"
+        ]
+      ],
+      "preset_format": 6
+    },
+    "water_level": 0.597,
+    "shape": "Continents",
+    "continent_size": 0.42,
+    "octaves": 10,
+    "roughness": 0.5,
+    "warp": 0.35,
+    "mountains": 0.21,
+    "mountain_size": 0.05,
+    "polar_ocean": 0.05,
+    "edge_ocean": 0.15,
+    "wrap_x": true,
+    "smoothing": 0.0
+  },
+  "weather": {
+    "north_latitude": 72.0,
+    "south_latitude": -56.0,
+    "equator_temp": 27.1,
+    "pole_temp": -22.0,
+    "lapse": 28.0,
+    "temp_noise": 3.0,
+    "seasonality": 24.0,
+    "base_moisture": 0.09,
+    "coast_moisture": 0.45,
+    "coast_reach": 0.06,
+    "moisture_noise": 0.35,
+    "rain_shadow": 0.4,
+    "desert_belt": 0.93
+  },
+  "terrain": {
+    "hills_level": 0.72,
+    "mountain_level": 0.9,
+    "desert_moisture": 0.22,
+    "desert_min_temp": 10.0,
+    "forest_moisture": 0.52,
+    "jungle_temp": 21.0,
+    "jungle_moisture": 0.62,
+    "marsh_moisture": 0.78,
+    "marsh_max_height": 0.06,
+    "border_noise": 0.1,
+    "lake_max_size": 6000
+  },
+  "colour": {
+    "mode": "Simple",
+    "graph": {
+      "version": 1,
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "fractal",
+          "name": "variation",
+          "pos": [
+            -520.0,
+            0.0
+          ],
+          "params": {
+            "scale": 120.0,
+            "amplitude": 1.0,
+            "warp_strength": 20.0,
+            "octaves": 4,
+            "lacunarity": 2.0,
+            "gain": 0.5,
+            "seed": 0,
+            "threshold": 0.125
+          }
+        },
+        {
+          "id": "n2",
+          "type": "mix_colour",
+          "name": "plains_variation",
+          "pos": [
+            -260.0,
+            -80.0
+          ],
+          "params": {
+            "a_color": "#8fa65a",
+            "b_color": "#b3b06a",
+            "factor_value": 0.5
+          }
+        },
+        {
+          "id": "n3",
+          "type": "mix_colour",
+          "name": "forest_variation",
+          "pos": [
+            -260.0,
+            140.0
+          ],
+          "params": {
+            "a_color": "#3f6b35",
+            "b_color": "#2f5a32",
+            "factor_value": 0.5
+          }
+        },
+        {
+          "id": "n4",
+          "type": "colour_output",
+          "name": "OUT",
+          "pos": [
+            40.0,
+            0.0
+          ],
+          "params": {
+            "deep_sea": "#1b3550",
+            "shallow_sea": "#3c6e8f",
+            "lakes": "#4b7fa3",
+            "plains": "#8fa65a",
+            "forest": "#3f6b35",
+            "hills": "#9b8f5c",
+            "mountain": "#7d7468",
+            "desert": "#d8c08a",
+            "marsh": "#5f7a58",
+            "jungle": "#2f5e2a",
+            "urban": "#9a8f86",
+            "snow": "#eef2f5",
+            "hillshade": 0.55,
+            "light_angle": 315.0,
+            "moisture_tint": 0.25,
+            "snow_temp": -6.0,
+            "blend": 2.0
+          }
+        }
+      ],
+      "links": [
+        [
+          "n1",
+          "value",
+          "n2",
+          "factor"
+        ],
+        [
+          "n1",
+          "value",
+          "n3",
+          "factor"
+        ],
+        [
+          "n2",
+          "color",
+          "n4",
+          "plains"
+        ],
+        [
+          "n3",
+          "color",
+          "n4",
+          "forest"
+        ]
+      ],
+      "preset_format": 6
+    },
+    "colours": {
+      "deep_sea": "#1b3550",
+      "shallow_sea": "#3c6e8f",
+      "lakes": "#4b7fa3",
+      "plains": "#8fa65a",
+      "forest": "#3f6b35",
+      "hills": "#9b8f5c",
+      "mountain": "#7d7468",
+      "desert": "#d8c08a",
+      "marsh": "#5f7a58",
+      "jungle": "#2f5e2a",
+      "urban": "#9a8f86",
+      "snow": "#eef2f5"
+    },
+    "hillshade": 0.47,
+    "light_angle": 315.0,
+    "moisture_tint": 0.52,
+    "snow_temp": -6.0,
+    "blend": 10.0
+  },
+  "density": {
+    "weights": {
+      "plains": 1.0,
+      "forest": 0.7,
+      "hills": 0.6,
+      "mountain": 0.35,
+      "desert": 0.25,
+      "marsh": 0.4,
+      "jungle": 0.45,
+      "urban": 1.6
+    },
+    "coast_bonus": 0.6,
+    "coast_reach": 0.02,
+    "cold_penalty": 0.6,
+    "noise": 0.35,
+    "noise_size": 0.08,
+    "contrast": 1.0,
+    "sea_coast_bonus": 2.0,
+    "urban_percent": 3.0
+  },
+  "political": {
+    "land_provinces": 1600,
+    "sea_provinces": 300,
+    "border_noise": 0.45,
+    "relax": 2,
+    "clean": true,
+    "min_province_size": 12,
+    "states": 180,
+    "countries": 24,
+    "land_regions": 40,
+    "sea_regions": 24,
+    "name_seed_offset": 0
+  },
+  "export": {
+    "folder": "",
+    "map_files": true,
+    "states": true,
+    "countries": true,
+    "strategic_regions": true,
+    "railways": true,
+    "localisation": true,
+    "previews": true,
+    "open_in_edit": true
+  }
+}

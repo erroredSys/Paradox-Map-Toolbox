@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "perlin",
+      "name": "warp_noise",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "scale": 60.0,
+        "amplitude": 18.0,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "voronoi",
+      "name": "province_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 40.0,
+        "jitter": 0.9,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "vector",
+      "n2",
+      "warp"
+    ],
+    [
+      "n2",
+      "cell_id",
+      "n3",
+      "cells"
+    ],
+    [
+      "n2",
+      "color",
+      "n3",
+      "color"
+    ]
+  ]
+}

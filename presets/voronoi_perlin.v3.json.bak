@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "perlin",
+      "name": "warp_noise",
+      "pos": [
+        -260.0,
+        0.0
+      ],
+      "params": {
+        "scale": 60.0,
+        "amplitude": 1.0,
+        "warp_strength": 14.0,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n2",
+      "type": "voronoi",
+      "name": "province_cells",
+      "pos": [
+        0.0,
+        0.0
+      ],
+      "params": {
+        "cell_size": 40.0,
+        "jitter": 1.0,
+        "wobble": 0.0,
+        "octaves": 3,
+        "lacunarity": 2.0,
+        "gain": 0.5,
+        "amplitude": 1.0,
+        "warp_strength": 0.0,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n3",
+      "type": "make_contiguous",
+      "name": "contiguous",
+      "pos": [
+        260.0,
+        0.0
+      ],
+      "params": {
+        "min_size": 12,
+        "bridge_water": true,
+        "bridge_gap": 6,
+        "fix_x_crossings": true
+      }
+    },
+    {
+      "id": "n4",
+      "type": "province_output",
+      "name": "OUT",
+      "pos": [
+        520.0,
+        0.0
+      ],
+      "params": {}
+    }
+  ],
+  "links": [
+    [
+      "n1",
+      "warp",
+      "n2",
+      "warp"
+    ],
+    [
+      "n2",
+      "cell_id",
+      "n3",
+      "cells"
+    ],
+    [
+      "n3",
+      "cells",
+      "n4",
+      "cells"
+    ]
+  ],
+  "preset_format": 3
+}
